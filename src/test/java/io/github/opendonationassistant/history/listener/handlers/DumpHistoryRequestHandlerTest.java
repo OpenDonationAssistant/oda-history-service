@@ -55,6 +55,7 @@ public class DumpHistoryRequestHandlerTest {
       .set(field(HistoryItemData::goals), List.of())
       .set(field(HistoryItemData::vote), null)
       .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
       .create();
     var item2 = Instancio.of(HistoryItemData.class)
       .set(field(HistoryItemData::id), "item-2")
@@ -73,9 +74,10 @@ public class DumpHistoryRequestHandlerTest {
       .set(field(HistoryItemData::goals), List.of())
       .set(field(HistoryItemData::vote), null)
       .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
       .create();
     when(
-      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualOrderByTimestampAsc(
+      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
         any(),
         any(),
         any()
@@ -96,7 +98,7 @@ public class DumpHistoryRequestHandlerTest {
     assertEquals(2, response.count());
     verify(
       repository
-    ).findByRecipientIdAndTypeInAndTimestampGreaterThanEqualOrderByTimestampAsc(
+    ).findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
       "recipient-1",
       List.of("payment", "follow"),
       from
@@ -110,7 +112,7 @@ public class DumpHistoryRequestHandlerTest {
   public void testDumpPublishesNothingWhenNoItems() {
     var from = Instant.parse("2024-01-01T00:00:00Z");
     when(
-      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualOrderByTimestampAsc(
+      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
         any(),
         any(),
         any()

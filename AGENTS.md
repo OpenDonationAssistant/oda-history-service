@@ -69,6 +69,12 @@ enables `baseline-on-migrate`.
   (forced in `Application`). Required env: `RABBITMQ_HOST`, `JDBC_URL`, `JDBC_USER`,
   `JDBC_PASSWORD`, `JWKS_URI` (Keycloak JWT validation).
 - Metrics via Micrometer/Prometheus; counters are defined in `HistoryMetrics`.
+- The management surface is deny-by-default (`endpoints.all.enabled: false`,
+  `endpoints.all.sensitive: true` in `application.yml`). Only `/health` (details hidden) and
+  `/prometheus` are enabled, both anonymously on the main port. Never enable `env`, `stop`,
+  `loggers`, `refresh`, `beans`, `routes`, `threaddump`, `info` or `caches` — `env` leaks
+  resolved configuration/secrets and `stop` shuts the service down.
+  `ManagementEndpointsExposureTest` and `ManagementEndpointsHttpTest` guard this.
 
 ## Testing
 

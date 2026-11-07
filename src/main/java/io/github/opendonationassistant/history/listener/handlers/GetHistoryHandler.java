@@ -8,6 +8,7 @@ import io.github.opendonationassistant.history.model.HistoryItem;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemData.ActionRequest;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
+import io.github.opendonationassistant.history.repository.HistoryItemSpecifications;
 import io.micronaut.data.model.Page;
 import io.micronaut.data.model.Pageable;
 import io.micronaut.data.repository.jpa.criteria.PredicateSpecification;
@@ -48,6 +49,7 @@ public class GetHistoryHandler {
         builder.equal(root.get("recipientId"), command.recipientId())
       )
     );
+    conditions.add(HistoryItemSpecifications.notDeleted());
     if (command.systems() != null && !command.systems().isEmpty()) {
       conditions.add(
         where((root, builder) -> root.get("system").in(command.systems()))

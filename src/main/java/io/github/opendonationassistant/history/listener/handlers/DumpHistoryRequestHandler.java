@@ -56,7 +56,7 @@ public class DumpHistoryRequestHandler {
   @Queue(QUEUE_NAME)
   public DumpHistoryResponse handle(DumpHistoryRequest request) {
     var items =
-      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualOrderByTimestampAsc(
+      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
         request.recipientId(),
         request.events(),
         request.from()

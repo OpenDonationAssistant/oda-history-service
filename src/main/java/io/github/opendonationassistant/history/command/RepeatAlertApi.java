@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.util.concurrent.CompletableFuture;
+import org.jspecify.annotations.Nullable;
 
 public interface RepeatAlertApi {
   @Post("/history/commands/repeat-alert")
@@ -28,7 +29,10 @@ public interface RepeatAlertApi {
       schema = @Schema(implementation = Void.class)
     )
   )
-  @ApiResponse(responseCode = "404", description = "History item not found")
+  @ApiResponse(
+    responseCode = "404",
+    description = "History item not found, not owned by the authenticated user, or has no alert to repeat"
+  )
   CompletableFuture<HttpResponse<Void>> repeatAlert(
     Authentication auth,
     @Body RepeatAlertCommand command

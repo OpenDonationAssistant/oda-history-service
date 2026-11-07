@@ -6,6 +6,7 @@ import io.github.opendonationassistant.commons.micronaut.BaseController;
 import io.github.opendonationassistant.history.model.HistoryItem;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
+import io.github.opendonationassistant.history.repository.HistoryItemSpecifications;
 import io.micronaut.data.model.Page;
 import io.micronaut.data.model.Pageable;
 import io.micronaut.data.repository.jpa.criteria.PredicateSpecification;
@@ -78,6 +79,7 @@ public class GetHistory extends BaseController implements GetHistoryApi {
         builder.equal(root.get("recipientId"), recipientId.get())
       )
     );
+    conditions.add(HistoryItemSpecifications.notDeleted());
     if (systems != null && systems.size() > 0) {
       conditions.add(where((root, builder) -> root.get("system").in(systems)));
     }

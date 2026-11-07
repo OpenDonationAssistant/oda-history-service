@@ -5,6 +5,7 @@ import static io.micronaut.data.repository.jpa.criteria.PredicateSpecification.*
 import io.github.opendonationassistant.events.AbstractMessageHandler;
 import io.github.opendonationassistant.history.model.Printer;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
+import io.github.opendonationassistant.history.repository.HistoryItemSpecifications;
 import io.micronaut.data.repository.jpa.criteria.PredicateSpecification;
 import io.micronaut.serde.ObjectMapper;
 import io.micronaut.serde.annotation.Serdeable;
@@ -37,6 +38,7 @@ public class PrintHistoryHandler
         builder.equal(root.get("recipientId"), message.recipientId())
       )
     );
+    conditions.add(HistoryItemSpecifications.notDeleted());
     if (message.systems() != null && message.systems().size() > 0) {
       conditions.add(
         where((root, builder) -> root.get("system").in(message.systems()))

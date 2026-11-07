@@ -32,15 +32,14 @@ micronaut:
         step: PT1M
 endpoints:
   all:
+    enabled: false
+    sensitive: true
+  health:
     enabled: true
     sensitive: false
-  caches:
-    enabled: true
-  loggers:
-    write-sensitive: false
+    details-visible: never
   prometheus:
-    sensitive: false
-  metrics:
+    enabled: true
     sensitive: false
 datasources:
   default:

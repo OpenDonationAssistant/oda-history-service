@@ -28,7 +28,10 @@ public interface DeleteHistoryItemApi {
       schema = @Schema(implementation = Void.class)
     )
   )
-  @ApiResponse(responseCode = "404", description = "History item not found")
+  @ApiResponse(
+    responseCode = "404",
+    description = "History item not found or not owned by the authenticated user"
+  )
   CompletableFuture<HttpResponse<Void>> deleteItem(
     Authentication auth,
     @Body DeleteHistoryItemApi.DeleteHistoryItemCommand command

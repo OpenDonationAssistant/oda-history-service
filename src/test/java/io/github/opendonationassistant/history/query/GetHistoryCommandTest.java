@@ -47,14 +47,30 @@ public class GetHistoryCommandTest {
       .set(field(HistoryItemData::system), "ODA")
       .set(field(HistoryItemData::actions), List.of())
       .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
       .stream()
       .limit(10);
     shouldNotBeFound.forEach(it -> repository.create(it).join());
+
+    var hidden = Instancio.of(HistoryItemData.class)
+      .set(field(HistoryItemData::recipientId), recipientId)
+      .set(field(HistoryItemData::actions), List.of())
+      .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), true)
+      .set(
+        field(HistoryItemData::timestamp),
+        Instant.parse("2022-01-01T00:00:00.000Z")
+      )
+      .stream()
+      .limit(3)
+      .toList();
+    hidden.forEach(it -> repository.create(it).join());
 
     var shouldBeFound = Instancio.of(HistoryItemData.class)
       .set(field(HistoryItemData::recipientId), recipientId)
       .set(field(HistoryItemData::actions), List.of())
       .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
       .set(
         field(HistoryItemData::timestamp),
         Instant.parse("2022-01-01T00:00:00.000Z")
@@ -86,6 +102,7 @@ public class GetHistoryCommandTest {
         .set(field(HistoryItemData::recipientId), recipientId)
         .set(field(HistoryItemData::actions), List.of())
         .set(field(HistoryItemData::metadata), Map.of())
+        .set(field(HistoryItemData::deleted), false)
         .set(
           field(HistoryItemData::timestamp),
           Instant.parse("2022-01-01T00:00:00.000Z")

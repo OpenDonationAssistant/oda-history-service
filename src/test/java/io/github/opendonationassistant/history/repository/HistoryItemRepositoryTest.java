@@ -4,6 +4,8 @@ import static org.instancio.Select.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.opendonationassistant.events.history.HistoryFacade;
@@ -30,10 +32,11 @@ import io.github.opendonationassistant.history.model.VKLiveSubscriptionHistoryIt
 import io.github.opendonationassistant.history.metrics.HistoryMetrics;
 import io.github.opendonationassistant.rabbit.RabbitClient;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import io.micronaut.data.model.Page;
+import io.micronaut.data.model.Pageable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 import org.instancio.Instancio;
 import org.junit.jupiter.api.Test;
 
@@ -127,8 +130,11 @@ public class HistoryItemRepositoryTest {
         .set(field(HistoryItemData::type), type)
         .set(field(HistoryItemData::actions), List.of())
         .set(field(HistoryItemData::metadata), Map.of())
+        .set(field(HistoryItemData::deleted), false)
         .create();
-      when(dataRepository.findById(data.id())).thenReturn(Optional.of(data));
+      when(dataRepository.findByIdAndDeletedFalse(data.id())).thenReturn(
+        Optional.of(data)
+      );
 
       var item = repository.findById(data.id());
 
@@ -144,8 +150,11 @@ public class HistoryItemRepositoryTest {
       .set(field(HistoryItemData::type), "unknown")
       .set(field(HistoryItemData::actions), List.of())
       .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
       .create();
-    when(dataRepository.findById(data.id())).thenReturn(Optional.of(data));
+    when(dataRepository.findByIdAndDeletedFalse(data.id())).thenReturn(
+      Optional.of(data)
+    );
 
     var item = repository.findById(data.id());
 
@@ -160,12 +169,106 @@ public class HistoryItemRepositoryTest {
       .set(field(HistoryItemData::type), "payment")
       .set(field(HistoryItemData::actions), List.of())
       .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
       .create();
-    when(dataRepository.findById(data.id())).thenReturn(Optional.of(data));
+    when(dataRepository.findByIdAndDeletedFalse(data.id())).thenReturn(
+      Optional.of(data)
+    );
 
     var item = repository.findById(data.id());
 
     assertTrue(item.isPresent());
     assertEquals(HistoryItem.class, item.get().getClass());
+  }
+
+  @Test
+  public void testFindByIdOnlyLooksUpNotDeletedItems() {
+    var data = Instancio.of(HistoryItemData.class)
+      .set(field(HistoryItemData::actions), List.of())
+      .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
+      .create();
+    when(dataRepository.findByIdAndDeletedFalse(data.id())).thenReturn(
+      Optional.of(data)
+    );
+
+    assertTrue(repository.findById(data.id()).isPresent());
+    verify(dataRepository).findByIdAndDeletedFalse(data.id());
+    verify(dataRepository, never()).findById(data.id());
+  }
+
+  @Test
+  public void testFindByIdAndRecipientIdOnlyLooksUpItemsOwnedByRecipient() {
+    var data = Instancio.of(HistoryItemData.class)
+      .set(field(HistoryItemData::recipientId), "alice")
+      .set(field(HistoryItemData::actions), List.of())
+      .set(field(HistoryItemData::metadata), Map.of())
+      .set(field(HistoryItemData::deleted), false)
+      .create();
+    when(
+      dataRepository.findByIdAndRecipientIdAndDeletedFalse(data.id(), "alice")
+    ).thenReturn(Optional.of(data));
+    when(
+      dataRepository.findByIdAndRecipientIdAndDeletedFalse(data.id(), "bob")
+    ).thenReturn(Optional.empty());
+
+    assertTrue(repository.findByIdAndRecipientId(data.id(), "alice").isPresent());
+    assertTrue(repository.findByIdAndRecipientId(data.id(), "bob").isEmpty());
+
+    verify(
+      dataRepository
+    ).findByIdAndRecipientIdAndDeletedFalse(data.id(), "alice");
+    verify(
+      dataRepository
+    ).findByIdAndRecipientIdAndDeletedFalse(data.id(), "bob");
+    verify(dataRepository, never()).findByIdAndDeletedFalse(data.id());
+  }
+
+  @Test
+  public void testFindByRecipientIdOnlyQueriesNotDeletedItems() {
+    var pageable = Pageable.from(0, 10);
+    when(
+      dataRepository.findByRecipientIdAndDeletedFalseOrderByTimestampDesc(
+        "recipient-1",
+        pageable
+      )
+    ).thenReturn(Page.of(List.of(), pageable, 0L));
+
+    var result = repository.findByRecipientId("recipient-1", pageable);
+
+    assertEquals(0, result.getTotalSize());
+    verify(
+      dataRepository
+    ).findByRecipientIdAndDeletedFalseOrderByTimestampDesc(
+      "recipient-1",
+      pageable
+    );
+  }
+
+  @Test
+  public void testFindByRecipientIdAndSystemOnlyQueriesNotDeletedItems() {
+    var pageable = Pageable.from(0, 10);
+    when(
+      dataRepository.findByRecipientIdAndSystemInAndDeletedFalseOrderByTimestampDesc(
+        "recipient-1",
+        List.of("ODA"),
+        pageable
+      )
+    ).thenReturn(Page.of(List.of(), pageable, 0L));
+
+    var result = repository.findByRecipientIdAndSystemIn(
+      "recipient-1",
+      List.of("ODA"),
+      pageable
+    );
+
+    assertEquals(0, result.getTotalSize());
+    verify(
+      dataRepository
+    ).findByRecipientIdAndSystemInAndDeletedFalseOrderByTimestampDesc(
+      "recipient-1",
+      List.of("ODA"),
+      pageable
+    );
   }
 }

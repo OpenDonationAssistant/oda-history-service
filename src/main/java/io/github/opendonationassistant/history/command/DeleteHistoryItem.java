@@ -32,19 +32,23 @@ public class DeleteHistoryItem extends BaseController implements DeleteHistoryIt
     }
 
     final var historyItemId = command.historyItemId();
-    if (historyItemId == null) {
-      return CompletableFuture.completedFuture(HttpResponse.badRequest());
-    }
 
-    var historyItem = repository.findById(historyItemId);
+    var historyItem = repository.findByIdAndRecipientId(
+      historyItemId,
+      recipientId.get()
+    );
     if (historyItem.isEmpty()) {
+      log.warn(
+        "History item not found or not owned by recipient",
+        Map.of("historyItemId", historyItemId, "recipientId", recipientId.get())
+      );
       return CompletableFuture.completedFuture(HttpResponse.notFound());
     }
 
     var item = historyItem.get();
     log.info(
       "Deleting history item",
-      Map.of("historyItemId", historyItemId, "recipientId", item.data().recipientId())
+      Map.of("historyItemId", historyItemId, "recipientId", recipientId.get())
     );
 
     item.markDeleted();

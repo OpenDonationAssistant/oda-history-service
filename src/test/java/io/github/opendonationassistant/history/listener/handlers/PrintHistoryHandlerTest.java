@@ -41,6 +41,7 @@ public class PrintHistoryHandlerTest {
     .set(field(HistoryItemData::alerts), List.of())
     .set(field(HistoryItemData::vote), null)
     .set(field(HistoryItemData::metadata), Map.of())
+    .set(field(HistoryItemData::deleted), false)
     .set(field(HistoryItemData::system), "ODA")
     .set(field(HistoryItemData::type), "payment")
     .toModel();

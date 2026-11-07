@@ -15,20 +15,27 @@ public interface HistoryItemDataRepository
   extends
     CrudRepository<HistoryItemData, String>,
     JpaSpecificationExecutor<HistoryItemData> {
-  public Page<HistoryItemData> findByRecipientIdOrderByTimestampDesc(
+  public Page<HistoryItemData> findByRecipientIdAndDeletedFalseOrderByTimestampDesc(
     String recipientId,
     Pageable pageable
   );
 
-  public Page<HistoryItemData> findByRecipientIdAndSystemInOrderByTimestampDesc(
+  public Page<HistoryItemData> findByRecipientIdAndSystemInAndDeletedFalseOrderByTimestampDesc(
     String recipientId,
     List<String> system,
     Pageable pageable
   );
 
+  public Optional<HistoryItemData> findByIdAndDeletedFalse(String id);
+
+  public Optional<HistoryItemData> findByIdAndRecipientIdAndDeletedFalse(
+    String id,
+    String recipientId
+  );
+
   public Optional<HistoryItemData> findByOriginId(String originId);
 
-  public List<HistoryItemData> findByRecipientIdAndTypeInAndTimestampGreaterThanEqualOrderByTimestampAsc(
+  public List<HistoryItemData> findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
     String recipientId,
     List<String> type,
     Instant from

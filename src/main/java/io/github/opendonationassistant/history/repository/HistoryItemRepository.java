@@ -67,7 +67,20 @@ public class HistoryItemRepository {
 
   public Optional<HistoryItem> findById(@Nullable String historyItemId) {
     return Optional.ofNullable(historyItemId)
-      .flatMap(id -> repository.findById(id))
+      .flatMap(id -> repository.findByIdAndDeletedFalse(id))
+      .map(this::convert);
+  }
+
+  /**
+   * Loads a history item scoped to its owner. This is the only accessor that item-scoped API
+   * endpoints may use: a foreign item must be indistinguishable from a missing one.
+   */
+  public Optional<HistoryItem> findByIdAndRecipientId(
+    String historyItemId,
+    String recipientId
+  ) {
+    return repository
+      .findByIdAndRecipientIdAndDeletedFalse(historyItemId, recipientId)
       .map(this::convert);
   }
 
@@ -76,7 +89,10 @@ public class HistoryItemRepository {
     Pageable pageable
   ) {
     return repository
-      .findByRecipientIdOrderByTimestampDesc(recipientId, pageable)
+      .findByRecipientIdAndDeletedFalseOrderByTimestampDesc(
+        recipientId,
+        pageable
+      )
       .map(this::convert);
   }
 
@@ -125,7 +141,7 @@ public class HistoryItemRepository {
     Pageable pageable
   ) {
     return repository
-      .findByRecipientIdAndSystemInOrderByTimestampDesc(
+      .findByRecipientIdAndSystemInAndDeletedFalseOrderByTimestampDesc(
         recipientId,
         system,
         pageable
