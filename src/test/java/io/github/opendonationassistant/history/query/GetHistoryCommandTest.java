@@ -71,9 +71,17 @@ public class GetHistoryCommandTest {
       .set(field(HistoryItemData::actions), List.of())
       .set(field(HistoryItemData::metadata), Map.of())
       .set(field(HistoryItemData::deleted), false)
+      // Pinned because timestamptz stores microseconds while Instancio
+      // generates nanosecond precision, and lastModified is deliberately a
+      // different instant than timestamp so a swapped column mapping cannot
+      // pass this assertion.
       .set(
         field(HistoryItemData::timestamp),
         Instant.parse("2022-01-01T00:00:00.000Z")
+      )
+      .set(
+        field(HistoryItemData::lastModified),
+        Instant.parse("2022-03-03T00:00:00.000Z")
       )
       .stream()
       .limit(3)
@@ -106,6 +114,10 @@ public class GetHistoryCommandTest {
         .set(
           field(HistoryItemData::timestamp),
           Instant.parse("2022-01-01T00:00:00.000Z")
+        )
+        .set(
+          field(HistoryItemData::lastModified),
+          Instant.parse("2022-03-03T00:00:00.000Z")
         )
         .set(field(HistoryItemData::system), system)
         .create();

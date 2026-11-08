@@ -42,7 +42,8 @@ public class PrinterTest {
       2,
       "levelName",
       HistoryItemData.NOT_DELETED,
-      Map.of()
+      Map.of(),
+      Instant.now()
     );
 
     final String result = printer.print(

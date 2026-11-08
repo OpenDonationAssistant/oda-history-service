@@ -55,7 +55,8 @@ public class TwitchChannelCheerEventHandler
       null,
       null,
       HistoryItemData.NOT_DELETED,
-      Map.of()
+      Map.of(),
+      Instant.now()
     );
     repository.create(data).join();
   }

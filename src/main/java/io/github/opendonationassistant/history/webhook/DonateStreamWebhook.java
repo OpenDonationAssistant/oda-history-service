@@ -88,7 +88,8 @@ public class DonateStreamWebhook {
           null,
           null,
           HistoryItemData.NOT_DELETED,
-          Map.of()
+          Map.of(),
+          Instant.now()
         )
       )
       .join();

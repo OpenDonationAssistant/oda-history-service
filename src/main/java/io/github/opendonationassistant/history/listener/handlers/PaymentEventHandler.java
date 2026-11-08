@@ -12,6 +12,7 @@ import io.micronaut.serde.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,7 +60,8 @@ public class PaymentEventHandler extends AbstractMessageHandler<PaymentEvent> {
       null,
       null,
       HistoryItemData.NOT_DELETED,
-      Map.of()
+      Map.of(),
+      Instant.now()
     );
     repository.create(data).join();
     sendEvent(

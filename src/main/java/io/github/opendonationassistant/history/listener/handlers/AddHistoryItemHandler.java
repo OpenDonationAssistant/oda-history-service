@@ -85,7 +85,8 @@ public class AddHistoryItemHandler
       command.count(),
       command.levelName(),
       HistoryItemData.NOT_DELETED,
-      Map.of()
+      Map.of(),
+      Instant.now()
     );
     CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
     if (command.goals() != null && command.goals().size() > 0) {

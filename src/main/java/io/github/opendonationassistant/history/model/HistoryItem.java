@@ -9,6 +9,7 @@ import io.github.opendonationassistant.history.repository.HistoryItemData.ReelRe
 import io.github.opendonationassistant.history.repository.HistoryItemData.TargetGoal;
 import io.github.opendonationassistant.history.repository.HistoryItemDataRepository;
 import io.micronaut.serde.annotation.Serdeable;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -96,11 +97,15 @@ public class HistoryItem {
   }
 
   public void save() {
-    log.info("Updating HistoryItemData", Map.of("data", data));
-    if (repository.existsById(data.id())) {
-      repository.update(data);
+    var updated = data.withLastModified(Instant.now());
+    log.info("Updating HistoryItemData", Map.of("data", updated));
+    if (repository.existsById(updated.id())) {
+      repository.update(updated);
     } else {
-      repository.save(data);
+      repository.save(updated);
     }
+    // Assigned only after the write succeeded: a failed update must not leave
+    // the in-memory item claiming a modification time that was never persisted.
+    data = updated;
   }
 }

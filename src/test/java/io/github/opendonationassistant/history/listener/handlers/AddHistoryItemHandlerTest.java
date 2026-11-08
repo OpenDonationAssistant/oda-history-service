@@ -138,6 +138,7 @@ public class AddHistoryItemHandlerTest {
     assertEquals("Donate.Stream", data.system());
     assertEquals("payment-1", data.originId());
     assertNotNull(data.timestamp());
+    assertNotNull(data.lastModified());
     assertEquals("Viewer", data.nickname());
     assertEquals(new Amount(100, 1, "RUB"), data.amount());
     assertNull(data.message());

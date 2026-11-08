@@ -56,8 +56,8 @@ from NullAway via `-XepExcludedPaths`.
 ## Data & migrations
 
 PostgreSQL, schema `history`. Flyway migrations in `src/main/resources/db/migration`
-(`V1__…` through `V15__…`, latest = `V15__create-twitch-id-mapping-table.sql`). Add
-`V16__…`+ for schema changes; never edit an already-applied migration. `application.yml`
+(`V1__…` through `V16__…`, latest = `V16__add-last-modified-column.sql`). Add
+`V17__…`+ for schema changes; never edit an already-applied migration. `application.yml`
 enables `baseline-on-migrate`.
 
 ## Conventions

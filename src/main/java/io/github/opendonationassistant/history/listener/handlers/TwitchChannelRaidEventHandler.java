@@ -66,7 +66,8 @@ public class TwitchChannelRaidEventHandler
       null,
       null,
       HistoryItemData.NOT_DELETED,
-      Map.of("fromChannelId", event.fromChannelId())
+      Map.of("fromChannelId", event.fromChannelId()),
+      Instant.now()
     );
     repository.create(data).join();
   }

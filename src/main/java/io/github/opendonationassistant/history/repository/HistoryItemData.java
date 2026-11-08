@@ -61,7 +61,10 @@ public record HistoryItemData(
   boolean deleted,
   @MappedProperty(type = DataType.JSON)
   @Schema(description = "Additional metadata associated with the history item")
-  Map<String, Object> metadata
+  Map<String, Object> metadata,
+  @MappedProperty(type = DataType.TIMESTAMP, value = "last_modified")
+  @Schema(description = "Timestamp when the history item was last modified")
+  Instant lastModified
 )
   implements HistoryItemDataWither {
 

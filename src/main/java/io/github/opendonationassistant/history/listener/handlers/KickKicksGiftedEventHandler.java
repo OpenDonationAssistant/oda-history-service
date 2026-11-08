@@ -58,7 +58,8 @@ public class KickKicksGiftedEventHandler
       event.amount(),
       null,
       HistoryItemData.NOT_DELETED,
-      Map.of()
+      Map.of(),
+      Instant.now()
     );
     repository.create(data).join();
   }

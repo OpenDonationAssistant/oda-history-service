@@ -2,7 +2,7 @@ package io.github.opendonationassistant.history.model;
 
 import static org.instancio.Select.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -10,6 +10,7 @@ import io.github.opendonationassistant.events.history.HistoryFacade;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemData.Attachment;
 import io.github.opendonationassistant.history.repository.HistoryItemDataRepository;
+import java.time.Instant;
 import java.util.List;
 import org.instancio.Instancio;
 import org.instancio.Model;
@@ -44,4 +45,38 @@ public class HistoryItemTest {
     assertTrue(item.itemActions().isEmpty());
   }
 
+  @Test
+  public void testSavingItemRefreshesLastModified(@Given Attachment attachment) {
+    when(repository.existsById(anyString())).thenReturn(true);
+    var data = Instancio.of(model)
+      .set(field(HistoryItemData::attachments), List.of())
+      .set(field(HistoryItemData::lastModified), Instant.EPOCH)
+      .create();
+    var item = new HistoryItem(repository, data, facade);
+
+    item.addMedia(attachment);
+
+    assertTrue(item.data().lastModified().isAfter(Instant.EPOCH));
+    verify(repository).update(
+      argThat(it -> it.lastModified().isAfter(Instant.EPOCH))
+    );
+  }
+
+  @Test
+  public void testFailedSaveKeepsPreviousLastModified(
+    @Given Attachment attachment
+  ) {
+    when(repository.existsById(anyString())).thenReturn(true);
+    when(repository.update(any()))
+      .thenThrow(new IllegalStateException("database is down"));
+    var data = Instancio.of(model)
+      .set(field(HistoryItemData::attachments), List.of())
+      .set(field(HistoryItemData::lastModified), Instant.EPOCH)
+      .create();
+    var item = new HistoryItem(repository, data, facade);
+
+    assertThrows(IllegalStateException.class, () -> item.addMedia(attachment));
+
+    assertEquals(Instant.EPOCH, item.data().lastModified());
+  }
 }
