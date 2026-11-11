@@ -2,7 +2,7 @@
 
 ## What this is
 
-Micronaut **5.1.2** (not Spring Boot) service on **JDK 25** that persists a streamer's
+Micronaut **5.2.5** (not Spring Boot) service on **JDK 25** that persists a streamer's
 donation/event history. It is event- and command-driven over RabbitMQ and exposes a small
 JWT-secured REST API plus a public Donate.Stream webhook.
 

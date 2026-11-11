@@ -75,7 +75,9 @@ public interface GetHistoryApi {
         name = "sort",
         schema = @Schema(implementation = String.class),
         in = ParameterIn.QUERY,
-        description = "Sorting criteria in format: property,asc|desc"
+        description = "Sorting criteria in format: property,asc|desc. " +
+        "Examples: 'timestamp,desc', 'lastModified,asc' " +
+        "(use lastModified ordering for delta/sync reads)"
       ),
     }
   )
@@ -101,7 +103,19 @@ public interface GetHistoryApi {
     @Nullable @QueryValue(value = "systems") List<String> systems,
     @Nullable @QueryValue(value = "events") List<String> events,
     @Nullable @QueryValue(value = "after") Instant after,
-    @Nullable @QueryValue(value = "before") Instant before
+    @Nullable @QueryValue(value = "before") Instant before,
+    @Nullable @QueryValue(value = "lastModifiedAfter")
+    @Parameter(
+      description = "Only return items whose lastModified is strictly after " +
+      "this ISO-8601 instant. Combine with sort=lastModified,asc for delta reads."
+    )
+    Instant lastModifiedAfter,
+    @Nullable @QueryValue(value = "lastModifiedBefore")
+    @Parameter(
+      description = "Only return items whose lastModified is strictly before " +
+      "this ISO-8601 instant."
+    )
+    Instant lastModifiedBefore
   );
 
   @Serdeable

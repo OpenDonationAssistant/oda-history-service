@@ -2,6 +2,7 @@ package io.github.opendonationassistant.history.query;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.instancio.Select.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.deblock.jsondiff.DiffGenerator;
 import com.deblock.jsondiff.matcher.CompositeJsonMatcher;
@@ -16,6 +17,7 @@ import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.github.opendonationassistant.testutils.AuthenticationGenerator;
 import io.micronaut.data.model.Page;
 import io.micronaut.data.model.Pageable;
+import io.micronaut.data.model.Sort;
 import io.micronaut.security.authentication.Authentication;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
@@ -29,7 +31,7 @@ import org.instancio.junit.InstancioExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-@MicronautTest(environments = "allinone")
+@MicronautTest(environments = "allinone", transactional = false)
 @ExtendWith(InstancioExtension.class)
 public class GetHistoryCommandTest {
 
@@ -160,6 +162,51 @@ public class GetHistoryCommandTest {
         new GetHistory.GetHistoryCommand(List.of("ODA", "Donate.Stream"))
       )
     );
+  }
+
+  @Test
+  public void testFilterAndSortByLastModified(@Given String recipientId) {
+    Function<Instant, HistoryItemData> createItem = lastModified ->
+      Instancio.of(HistoryItemData.class)
+        .set(field(HistoryItemData::recipientId), recipientId)
+        .set(field(HistoryItemData::actions), List.of())
+        .set(field(HistoryItemData::metadata), Map.of())
+        .set(field(HistoryItemData::deleted), false)
+        .set(
+          field(HistoryItemData::timestamp),
+          Instant.parse("2022-01-01T00:00:00.000Z")
+        )
+        .set(field(HistoryItemData::lastModified), lastModified)
+        .create();
+
+    var tooOld = createItem.apply(Instant.parse("2022-01-01T00:00:00.000Z"));
+    var second = createItem.apply(Instant.parse("2022-02-01T00:00:00.000Z"));
+    var third = createItem.apply(Instant.parse("2022-03-01T00:00:00.000Z"));
+    // Insert out of order so the assertion proves the ORDER BY, not heap order.
+    List.of(third, tooOld, second).forEach(it -> repository.create(it).join());
+
+    var pageable = Pageable.from(
+      0,
+      10,
+      Sort.of(Sort.Order.asc("lastModified"))
+    );
+    var result = getHistory
+      .getHistory(
+        AuthenticationGenerator.forUser(recipientId),
+        pageable,
+        null,
+        null,
+        null,
+        null,
+        Instant.parse("2022-01-15T00:00:00.000Z"),
+        null
+      )
+      .join()
+      .getBody()
+      .get();
+
+    assertSame(List.of(second, third), result.getContent());
+    assertEquals(2L, result.getTotalSize());
   }
 
   private void assertSame(Object expected, Object actual) {

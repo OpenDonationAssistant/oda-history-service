@@ -66,7 +66,9 @@ public class GetHistory extends BaseController implements GetHistoryApi {
     @Nullable List<String> systems,
     @Nullable List<String> events,
     @Nullable Instant after,
-    @Nullable Instant before
+    @Nullable Instant before,
+    @Nullable Instant lastModifiedAfter,
+    @Nullable Instant lastModifiedBefore
   ) {
     var recipientId = getOwnerId(auth);
     if (recipientId.isEmpty()) {
@@ -97,6 +99,16 @@ public class GetHistory extends BaseController implements GetHistoryApi {
       conditions.add(
         where((root, builder) -> builder.lessThan(root.get("timestamp"), before)
         )
+      );
+    }
+    if (lastModifiedAfter != null) {
+      conditions.add(
+        HistoryItemSpecifications.lastModifiedAfter(lastModifiedAfter)
+      );
+    }
+    if (lastModifiedBefore != null) {
+      conditions.add(
+        HistoryItemSpecifications.lastModifiedBefore(lastModifiedBefore)
       );
     }
     return CompletableFuture.supplyAsync(() -> {
