@@ -49,7 +49,7 @@ from NullAway via `-XepExcludedPaths`.
   `BaseController` (oda-commons). Auth via `getOwnerId(auth)` (returns the JWT `sub`; empty →
   return `HttpResponse.unauthorized()`). `DonateStreamWebhook` is `@Secured(IS_ANONYMOUS)`.
 - **Dependencies on `oda-commons` / `oda-rabbit-conf` / `oda-test-utils`**
-  (`io.github.opendonationassistant`, version `oda.version=0.11.232`) supply the messaging
+  (`io.github.opendonationassistant`, version `oda.version=0.12.251`) supply the messaging
   framework, `Amount`, `ODALogger`, and `BaseController`. The `AbstractMessageHandler`,
   `MessageProcessor`, and RabbitMQ client plumbing live there, not in this repo.
 
