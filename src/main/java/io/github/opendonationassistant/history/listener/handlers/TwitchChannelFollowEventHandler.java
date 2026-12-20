@@ -6,14 +6,17 @@ import io.github.opendonationassistant.events.twitch.events.TwitchChannelFollowE
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class TwitchChannelFollowEventHandler
   extends AbstractMessageHandler<TwitchChannelFollowEvent> {
 
@@ -29,7 +32,7 @@ public class TwitchChannelFollowEventHandler
   }
 
   @Override
-  public void handle(TwitchChannelFollowEvent event) throws IOException {
+  public void handle(@Valid TwitchChannelFollowEvent event) throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
       .filter(item -> "Twitch".equals(item.data().system()))
@@ -61,5 +64,10 @@ public class TwitchChannelFollowEventHandler
       Instant.now()
     );
     repository.create(data).join();
+  }
+
+  @Override
+  public Class<TwitchChannelFollowEvent> payloadClass() {
+    return TwitchChannelFollowEvent.class;
   }
 }

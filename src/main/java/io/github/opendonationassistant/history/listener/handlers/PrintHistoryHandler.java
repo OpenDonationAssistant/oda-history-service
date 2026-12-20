@@ -3,23 +3,23 @@ package io.github.opendonationassistant.history.listener.handlers;
 import static io.micronaut.data.repository.jpa.criteria.PredicateSpecification.*;
 
 import io.github.opendonationassistant.events.AbstractMessageHandler;
+import io.github.opendonationassistant.events.history.PrintHistoryCommand;
 import io.github.opendonationassistant.history.model.Printer;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemSpecifications;
 import io.micronaut.data.repository.jpa.criteria.PredicateSpecification;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.List;
-import org.jspecify.annotations.Nullable;
 
 @Singleton
+@Validated
 public class PrintHistoryHandler
-  extends AbstractMessageHandler<PrintHistoryHandler.PrintHistoryCommand> {
+  extends AbstractMessageHandler<PrintHistoryCommand> {
 
   private final Printer printer;
 
@@ -30,7 +30,7 @@ public class PrintHistoryHandler
   }
 
   @Override
-  public void handle(PrintHistoryCommand message) throws IOException {
+  public void handle(@Valid PrintHistoryCommand message) throws IOException {
     final ArrayList<PredicateSpecification<HistoryItemData>> conditions =
       new ArrayList<>();
     conditions.add(
@@ -66,13 +66,8 @@ public class PrintHistoryHandler
     printer.loadData(message.recipientId(), message.printId(), conditions);
   }
 
-  @Serdeable
-  public static record PrintHistoryCommand(
-    String recipientId,
-    String printId,
-    @Nullable List<String> systems,
-    @Nullable List<String> events,
-    @Nullable Instant after,
-    @Nullable Instant before
-  ) {}
+  @Override
+  public Class<PrintHistoryCommand> payloadClass() {
+    return PrintHistoryCommand.class;
+  }
 }

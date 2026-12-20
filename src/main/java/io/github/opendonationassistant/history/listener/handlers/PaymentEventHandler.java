@@ -9,8 +9,10 @@ import io.github.opendonationassistant.events.payments.PaymentEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 @Singleton
+@Validated
 public class PaymentEventHandler extends AbstractMessageHandler<PaymentEvent> {
 
   private ODALogger log = new ODALogger(this);
@@ -39,7 +42,7 @@ public class PaymentEventHandler extends AbstractMessageHandler<PaymentEvent> {
   }
 
   @Override
-  public void handle(PaymentEvent event) throws IOException {
+  public void handle(@Valid PaymentEvent event) throws IOException {
     final HistoryItemData data = new HistoryItemData(
       event.id(),
       "payment",
@@ -111,5 +114,10 @@ public class PaymentEventHandler extends AbstractMessageHandler<PaymentEvent> {
       this.log.error("Serialization error", Map.of("error", var4.getMessage()));
       throw new RuntimeException(var4);
     }
+  }
+
+  @Override
+  public Class<PaymentEvent> payloadClass() {
+    return PaymentEvent.class;
   }
 }

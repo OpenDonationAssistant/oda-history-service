@@ -28,7 +28,7 @@
     <sonar.jacoco.reportPath>${project.basedir}/target/jacoco.exec</sonar.jacoco.reportPath>
     <sonar.language>java</sonar.language>
     <mockito.version>5.23.0</mockito.version>
-    <oda.version>0.12.251</oda.version>
+    <oda.version>0.12.254</oda.version>
   </properties>
 
   <repositories>
@@ -67,6 +67,10 @@
     <dependency>
       <groupId>io.micronaut.rabbitmq</groupId>
       <artifactId>micronaut-rabbitmq</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.micronaut.validation</groupId>
+      <artifactId>micronaut-validation</artifactId>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.uuid</groupId>
@@ -272,6 +276,11 @@
               <groupId>io.micronaut</groupId>
               <artifactId>micronaut-http-validation</artifactId>
               <version>${micronaut.core.version}</version>
+            </path>
+            <path>
+              <groupId>io.micronaut.validation</groupId>
+              <artifactId>micronaut-validation-processor</artifactId>
+              <version>${micronaut.validation.version}</version>
             </path>
             <path>
               <groupId>io.micronaut.openapi</groupId>

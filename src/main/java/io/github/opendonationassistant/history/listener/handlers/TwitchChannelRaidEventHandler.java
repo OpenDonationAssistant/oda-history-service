@@ -2,21 +2,22 @@ package io.github.opendonationassistant.history.listener.handlers;
 
 import com.fasterxml.uuid.Generators;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
+import io.github.opendonationassistant.events.twitch.events.TwitchChannelRaidEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class TwitchChannelRaidEventHandler
-  extends AbstractMessageHandler<
-    TwitchChannelRaidEventHandler.TwitchChannelRaidEvent
-  > {
+  extends AbstractMessageHandler<TwitchChannelRaidEvent> {
 
   private final HistoryItemRepository repository;
 
@@ -28,17 +29,8 @@ public class TwitchChannelRaidEventHandler
     this.repository = repository;
   }
 
-  @Serdeable
-  public record TwitchChannelRaidEvent(
-    String id,
-    String recipientId,
-    String fromChannelId,
-    String fromChannelName,
-    Integer viewerCount
-  ) {}
-
   @Override
-  public void handle(TwitchChannelRaidEvent event) throws IOException {
+  public void handle(@Valid TwitchChannelRaidEvent event) throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
       .filter(item -> "Twitch".equals(item.data().system()))
@@ -70,5 +62,10 @@ public class TwitchChannelRaidEventHandler
       Instant.now()
     );
     repository.create(data).join();
+  }
+
+  @Override
+  public Class<TwitchChannelRaidEvent> payloadClass() {
+    return TwitchChannelRaidEvent.class;
   }
 }

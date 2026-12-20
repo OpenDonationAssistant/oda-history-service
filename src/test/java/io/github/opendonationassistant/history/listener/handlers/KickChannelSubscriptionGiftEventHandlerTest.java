@@ -1,11 +1,9 @@
 package io.github.opendonationassistant.history.listener.handlers;
 
-import static org.instancio.Select.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.opendonationassistant.history.listener.handlers.KickChannelSubscriptionGiftEventHandler.KickChannelSubscriptionGiftEvent;
-import io.github.opendonationassistant.history.repository.HistoryItemData;
+import io.github.opendonationassistant.events.kick.events.KickChannelSubscriptionGiftEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemDataRepository;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
@@ -13,9 +11,6 @@ import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import java.time.Instant;
-import java.util.List;
-import java.util.stream.StreamSupport;
-import org.instancio.Instancio;
 import org.junit.jupiter.api.Test;
 
 @MicronautTest(environments = "allinone", transactional = false)

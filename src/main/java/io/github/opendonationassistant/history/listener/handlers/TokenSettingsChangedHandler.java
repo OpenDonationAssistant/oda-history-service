@@ -2,21 +2,21 @@ package io.github.opendonationassistant.history.listener.handlers;
 
 import io.github.opendonationassistant.commons.logging.ODALogger;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
-import io.github.opendonationassistant.events.HasRecipientId;
+import io.github.opendonationassistant.events.token.TokenSettingsChanged;
 import io.github.opendonationassistant.history.repository.TwitchIdMappingRepository;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.Map;
 import java.util.UUID;
 
 @Singleton
+@Validated
 public class TokenSettingsChangedHandler
-  extends AbstractMessageHandler<
-    TokenSettingsChangedHandler.TokenSettingsChanged
-  > {
+  extends AbstractMessageHandler<TokenSettingsChanged> {
 
   private final ODALogger log = new ODALogger(this);
   private final TwitchIdMappingRepository repository;
@@ -30,20 +30,8 @@ public class TokenSettingsChangedHandler
     this.repository = repository;
   }
 
-  @Serdeable
-  public static record TokenSettingsChanged(
-    String id,
-    String type,
-    String recipientId,
-    String system,
-    boolean enabled,
-    boolean deleted,
-    Map<String, Object> settings
-  )
-    implements HasRecipientId {}
-
   @Override
-  public void handle(TokenSettingsChanged message) throws IOException {
+  public void handle(@Valid TokenSettingsChanged message) throws IOException {
     if (!"Twitch".equals(message.system())) {
       return;
     }
@@ -56,5 +44,10 @@ public class TokenSettingsChangedHandler
       Map.of("recipientId", recipientId, "tokenId", message.id())
     );
     repository.link(recipientId, UUID.fromString(message.id()));
+  }
+
+  @Override
+  public Class<TokenSettingsChanged> payloadClass() {
+    return TokenSettingsChanged.class;
   }
 }

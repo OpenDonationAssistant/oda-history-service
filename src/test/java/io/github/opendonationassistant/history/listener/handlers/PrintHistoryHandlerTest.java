@@ -4,7 +4,7 @@ import static org.instancio.Select.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import io.github.opendonationassistant.history.listener.handlers.PrintHistoryHandler.PrintHistoryCommand;
+import io.github.opendonationassistant.events.history.PrintHistoryCommand;
 import io.github.opendonationassistant.history.model.Printer;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemDataRepository;

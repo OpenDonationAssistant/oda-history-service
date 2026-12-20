@@ -5,9 +5,12 @@ import io.github.opendonationassistant.events.history.event.MediaHistoryEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import java.io.IOException;
 
+@Validated
 public class MediaHistoryEventHandler
   extends AbstractMessageHandler<MediaHistoryEvent> {
 
@@ -23,7 +26,7 @@ public class MediaHistoryEventHandler
   }
 
   @Override
-  public void handle(MediaHistoryEvent event) throws IOException {
+  public void handle(@Valid MediaHistoryEvent event) throws IOException {
     repository
       .findById(event.originId())
       .ifPresent(historyItem ->
@@ -36,5 +39,10 @@ public class MediaHistoryEventHandler
           )
         )
       );
+  }
+
+  @Override
+  public Class<MediaHistoryEvent> payloadClass() {
+    return MediaHistoryEvent.class;
   }
 }

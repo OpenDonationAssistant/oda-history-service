@@ -1,33 +1,37 @@
 package io.github.opendonationassistant.history.listener.handlers;
 
 import com.fasterxml.uuid.Generators;
-import io.github.opendonationassistant.commons.Amount;
 import io.github.opendonationassistant.commons.logging.ODALogger;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
 import io.github.opendonationassistant.events.HasRecipientId;
+import io.github.opendonationassistant.events.alerts.AlertCommand.CreateAlertCommand;
+import io.github.opendonationassistant.events.donaton.DonatonCommand.ChangeDonatonCommand;
 import io.github.opendonationassistant.events.goal.GoalFacade.CountPaymentInDefaultGoalCommand;
+import io.github.opendonationassistant.events.goal.GoalFacade.CountPaymentInGoalWithModeAll;
 import io.github.opendonationassistant.events.goal.GoalFacade.CountPaymentInSpecifiedGoalCommand;
+import io.github.opendonationassistant.events.history.AddHistoryItemCommand;
 import io.github.opendonationassistant.events.history.HistoryFacade;
 import io.github.opendonationassistant.events.history.HistoryFacade.HistoryMessagingClient;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
-import io.github.opendonationassistant.history.command.AddHistoryItemCommand;
+import io.github.opendonationassistant.events.reel.ReelCommand.LinkReelCommand;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.github.opendonationassistant.rabbit.RabbitClient;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import org.jspecify.annotations.Nullable;
 
 @Singleton
+@Validated
 public class AddHistoryItemHandler
   extends AbstractMessageHandler<AddHistoryItemCommand> {
 
@@ -55,7 +59,7 @@ public class AddHistoryItemHandler
   }
 
   @Override
-  public void handle(AddHistoryItemCommand command) throws IOException {
+  public void handle(@Valid AddHistoryItemCommand command) throws IOException {
     final var paymentId = command.paymentId();
     if (paymentId == null) {
       return;
@@ -224,41 +228,8 @@ public class AddHistoryItemHandler
     }
   }
 
-  @Serdeable
-  public static record CountPaymentInGoalWithModeAll(
-    String paymentId,
-    @Nullable String recipientId,
-    Amount amount
-  ) {}
-
-  @Serdeable
-  public static record LinkReelCommand(
-    String recipientId,
-    String paymentId,
-    Amount amount
-  )
-    implements HasRecipientId {}
-
-  @Serdeable
-  public static record ChangeDonatonCommand(
-    String recipientId,
-    Amount change,
-    String paymentId
-  )
-    implements HasRecipientId {}
-
-  @Serdeable
-  public static record CreateAlertCommand(
-    String paymentId,
-    String recipientId,
-    String nickname,
-    String message,
-    Amount amount,
-    @Nullable String url,
-    String system,
-    String event,
-    @Nullable Integer count,
-    @Nullable String levelName
-  )
-    implements HasRecipientId {}
+  @Override
+  public Class<AddHistoryItemCommand> payloadClass() {
+    return AddHistoryItemCommand.class;
+  }
 }

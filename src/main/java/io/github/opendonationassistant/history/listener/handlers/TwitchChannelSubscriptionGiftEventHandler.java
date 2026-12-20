@@ -6,13 +6,16 @@ import io.github.opendonationassistant.events.twitch.events.TwitchChannelSubscri
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class TwitchChannelSubscriptionGiftEventHandler
   extends AbstractMessageHandler<TwitchChannelSubscriptionGiftEvent> {
 
@@ -27,7 +30,7 @@ public class TwitchChannelSubscriptionGiftEventHandler
   }
 
   @Override
-  public void handle(TwitchChannelSubscriptionGiftEvent event)
+  public void handle(@Valid TwitchChannelSubscriptionGiftEvent event)
     throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
@@ -60,5 +63,10 @@ public class TwitchChannelSubscriptionGiftEventHandler
       Instant.now()
     );
     repository.create(data).join();
+  }
+
+  @Override
+  public Class<TwitchChannelSubscriptionGiftEvent> payloadClass() {
+    return TwitchChannelSubscriptionGiftEvent.class;
   }
 }

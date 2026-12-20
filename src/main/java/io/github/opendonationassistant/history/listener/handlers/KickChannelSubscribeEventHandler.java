@@ -2,22 +2,22 @@ package io.github.opendonationassistant.history.listener.handlers;
 
 import com.fasterxml.uuid.Generators;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
-import io.github.opendonationassistant.events.HasRecipientId;
+import io.github.opendonationassistant.events.kick.events.KickChannelSubscribeEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class KickChannelSubscribeEventHandler
-  extends AbstractMessageHandler<
-    KickChannelSubscribeEventHandler.KickChannelSubscribeEvent
-  > {
+  extends AbstractMessageHandler<KickChannelSubscribeEvent> {
 
   private final HistoryItemRepository repository;
 
@@ -30,7 +30,7 @@ public class KickChannelSubscribeEventHandler
   }
 
   @Override
-  public void handle(KickChannelSubscribeEvent event) throws IOException {
+  public void handle(@Valid KickChannelSubscribeEvent event) throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
       .filter(item -> "Kick".equals(item.data().system()))
@@ -64,12 +64,8 @@ public class KickChannelSubscribeEventHandler
     repository.create(data).join();
   }
 
-  @Serdeable
-  public record KickChannelSubscribeEvent(
-    String id,
-    String recipientId,
-    String username,
-    Integer duration,
-    Instant createdAt
-  ) implements HasRecipientId {}
+  @Override
+  public Class<KickChannelSubscribeEvent> payloadClass() {
+    return KickChannelSubscribeEvent.class;
+  }
 }

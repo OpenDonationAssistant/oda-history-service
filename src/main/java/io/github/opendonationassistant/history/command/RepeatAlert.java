@@ -2,17 +2,16 @@ package io.github.opendonationassistant.history.command;
 
 import io.github.opendonationassistant.commons.logging.ODALogger;
 import io.github.opendonationassistant.commons.micronaut.BaseController;
+import io.github.opendonationassistant.events.alerts.AlertCommand;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.github.opendonationassistant.rabbit.RabbitClient;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.annotation.Controller;
 import io.micronaut.security.authentication.Authentication;
-import io.micronaut.serde.annotation.Serdeable;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import org.jspecify.annotations.Nullable;
 
 @Controller
 public class RepeatAlert extends BaseController implements RepeatAlertApi {
@@ -78,15 +77,9 @@ public class RepeatAlert extends BaseController implements RepeatAlertApi {
 
     return CompletableFuture.supplyAsync(() -> {
       rabbit.sendCommand(
-        new RepeatAlertCommand(null, originId)
+        new AlertCommand.RepeatAlertCommand(null, originId)
       );
       return HttpResponse.ok();
     });
   }
-
-  @Serdeable
-  public static record RepeatAlertCommand(
-    @Nullable String alertId,
-    @Nullable String originId
-  ) {}
 }

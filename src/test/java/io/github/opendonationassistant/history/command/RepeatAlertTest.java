@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.github.opendonationassistant.events.alerts.AlertCommand.RepeatAlertCommand;
 import io.github.opendonationassistant.events.history.HistoryFacade;
 import io.github.opendonationassistant.history.metrics.HistoryMetrics;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
@@ -55,9 +56,7 @@ public class RepeatAlertTest {
     var response = repeat("alice", ITEM_ID);
 
     assertEquals(HttpStatus.OK, response.getStatus());
-    verify(rabbit).sendCommand(
-      new RepeatAlert.RepeatAlertCommand(null, ORIGIN_ID)
-    );
+    verify(rabbit).sendCommand(new RepeatAlertCommand(null, ORIGIN_ID));
     verify(dataRepository).findByIdAndRecipientIdAndDeletedFalse(ITEM_ID, "alice");
     verify(dataRepository, never()).findByIdAndDeletedFalse(ITEM_ID);
   }

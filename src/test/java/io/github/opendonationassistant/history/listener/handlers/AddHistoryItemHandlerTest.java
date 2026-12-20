@@ -1,9 +1,9 @@
 package io.github.opendonationassistant.history.listener.handlers;
 
-import static io.github.opendonationassistant.history.listener.handlers.AddHistoryItemHandler.ChangeDonatonCommand;
-import static io.github.opendonationassistant.history.listener.handlers.AddHistoryItemHandler.CountPaymentInGoalWithModeAll;
-import static io.github.opendonationassistant.history.listener.handlers.AddHistoryItemHandler.CreateAlertCommand;
-import static io.github.opendonationassistant.history.listener.handlers.AddHistoryItemHandler.LinkReelCommand;
+import static io.github.opendonationassistant.events.alerts.AlertCommand.CreateAlertCommand;
+import static io.github.opendonationassistant.events.donaton.DonatonCommand.ChangeDonatonCommand;
+import static io.github.opendonationassistant.events.goal.GoalFacade.CountPaymentInGoalWithModeAll;
+import static io.github.opendonationassistant.events.reel.ReelCommand.LinkReelCommand;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,12 +21,12 @@ import static org.mockito.Mockito.when;
 import io.github.opendonationassistant.commons.Amount;
 import io.github.opendonationassistant.events.goal.GoalFacade.CountPaymentInDefaultGoalCommand;
 import io.github.opendonationassistant.events.goal.GoalFacade.CountPaymentInSpecifiedGoalCommand;
+import io.github.opendonationassistant.events.history.AddHistoryItemCommand;
+import io.github.opendonationassistant.events.history.AddHistoryItemCommand.AlertMedia;
+import io.github.opendonationassistant.events.history.AddHistoryItemCommand.TargetGoal;
 import io.github.opendonationassistant.events.history.HistoryFacade;
 import io.github.opendonationassistant.events.history.HistoryFacade.HistoryMessagingClient;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
-import io.github.opendonationassistant.history.command.AddHistoryItemCommand;
-import io.github.opendonationassistant.history.command.AddHistoryItemCommand.AlertMedia;
-import io.github.opendonationassistant.history.command.AddHistoryItemCommand.TargetGoal;
 import io.github.opendonationassistant.history.model.HistoryItem;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
@@ -111,7 +111,7 @@ public class AddHistoryItemHandlerTest {
       )
     );
 
-    verifyNoInteractions(repository, facade, messaging, commandsFacade);
+    verifyNoInteractions(repository, messaging, commandsFacade);
   }
 
   @Test
@@ -124,7 +124,7 @@ public class AddHistoryItemHandlerTest {
 
     verify(repository).findByOriginId("payment-1");
     verify(repository, never()).create(any());
-    verifyNoInteractions(facade, messaging, commandsFacade);
+    verifyNoInteractions(messaging, commandsFacade);
   }
 
   @Test

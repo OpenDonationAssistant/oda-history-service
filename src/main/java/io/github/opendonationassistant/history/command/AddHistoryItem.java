@@ -1,6 +1,7 @@
 package io.github.opendonationassistant.history.command;
 
 import io.github.opendonationassistant.commons.micronaut.BaseController;
+import io.github.opendonationassistant.events.history.AddHistoryItemCommand;
 import io.github.opendonationassistant.rabbit.RabbitClient;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.annotation.Controller;
@@ -44,7 +45,32 @@ public class AddHistoryItem
     }
     return CompletableFuture.runAsync(() ->
       this.commandsFacade.sendCommand(
-          command.withRecipientId(recipientId.get())
+          new AddHistoryItemCommand(
+            command.paymentId(),
+            command.nickname(),
+            recipientId.get(),
+            command.amount(),
+            command.message(),
+            command.authorizationTimestamp(),
+            command.system(),
+            command.externalId(),
+            command.attachments(),
+            command.links(),
+            command.goals(),
+            command.reelResults(),
+            command.actions(),
+            command.alertMedia(),
+            command.vote(),
+            command.event(),
+            command.count(),
+            command.level(),
+            command.levelName(),
+            command.triggerAlert(),
+            command.triggerReel(),
+            command.triggerDonaton(),
+            command.addToGoal(),
+            command.addToTop()
+          )
         )
     ).thenApply(_ -> HttpResponse.ok());
   }

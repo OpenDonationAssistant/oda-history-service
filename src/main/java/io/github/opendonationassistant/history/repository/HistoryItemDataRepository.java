@@ -40,4 +40,9 @@ public interface HistoryItemDataRepository
     List<String> type,
     Instant from
   );
+
+  public List<HistoryItemData> findByRecipientIdAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
+    String recipientId,
+    Instant from
+  );
 }

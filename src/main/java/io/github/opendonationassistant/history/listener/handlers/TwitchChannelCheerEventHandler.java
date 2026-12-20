@@ -6,13 +6,16 @@ import io.github.opendonationassistant.events.twitch.events.TwitchChannelCheerEv
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class TwitchChannelCheerEventHandler
   extends AbstractMessageHandler<TwitchChannelCheerEvent> {
 
@@ -27,7 +30,7 @@ public class TwitchChannelCheerEventHandler
   }
 
   @Override
-  public void handle(TwitchChannelCheerEvent event) throws IOException {
+  public void handle(@Valid TwitchChannelCheerEvent event) throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
       .filter(item -> "Twitch".equals(item.data().system()))
@@ -59,5 +62,10 @@ public class TwitchChannelCheerEventHandler
       Instant.now()
     );
     repository.create(data).join();
+  }
+
+  @Override
+  public Class<TwitchChannelCheerEvent> payloadClass() {
+    return TwitchChannelCheerEvent.class;
   }
 }

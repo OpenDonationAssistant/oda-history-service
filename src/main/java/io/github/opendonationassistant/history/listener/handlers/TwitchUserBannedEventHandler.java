@@ -6,13 +6,16 @@ import io.github.opendonationassistant.events.twitch.events.TwitchUserBannedEven
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class TwitchUserBannedEventHandler
   extends AbstractMessageHandler<TwitchUserBannedEvent> {
 
@@ -27,7 +30,7 @@ public class TwitchUserBannedEventHandler
   }
 
   @Override
-  public void handle(TwitchUserBannedEvent event) throws IOException {
+  public void handle(@Valid TwitchUserBannedEvent event) throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
       .filter(item -> "Twitch".equals(item.data().system()))
@@ -61,5 +64,10 @@ public class TwitchUserBannedEventHandler
       Instant.now()
     );
     repository.create(data).join();
+  }
+
+  @Override
+  public Class<TwitchUserBannedEvent> payloadClass() {
+    return TwitchUserBannedEvent.class;
   }
 }

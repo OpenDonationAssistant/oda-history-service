@@ -2,22 +2,22 @@ package io.github.opendonationassistant.history.listener.handlers;
 
 import com.fasterxml.uuid.Generators;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
-import io.github.opendonationassistant.events.HasRecipientId;
+import io.github.opendonationassistant.events.vk.events.VKLiveChannelSubscriptionEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class VKLiveChannelSubscriptionEventHandler
-  extends AbstractMessageHandler<
-    VKLiveChannelSubscriptionEventHandler.VKLiveChannelSubscriptionEvent
-  > {
+  extends AbstractMessageHandler<VKLiveChannelSubscriptionEvent> {
 
   private final HistoryItemRepository repository;
 
@@ -30,7 +30,7 @@ public class VKLiveChannelSubscriptionEventHandler
   }
 
   @Override
-  public void handle(VKLiveChannelSubscriptionEvent event)
+  public void handle(@Valid VKLiveChannelSubscriptionEvent event)
     throws IOException {
     var alreadyExists = repository
       .findByOriginId(event.id())
@@ -65,13 +65,8 @@ public class VKLiveChannelSubscriptionEventHandler
     repository.create(data).join();
   }
 
-  @Serdeable
-  public record VKLiveChannelSubscriptionEvent(
-    String id,
-    String recipientId,
-    String username,
-    String tier,
-    Long amount,
-    Instant renewedAt
-  ) implements HasRecipientId {}
+  @Override
+  public Class<VKLiveChannelSubscriptionEvent> payloadClass() {
+    return VKLiveChannelSubscriptionEvent.class;
+  }
 }

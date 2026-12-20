@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.opendonationassistant.commons.Amount;
 import io.github.opendonationassistant.events.HasRecipientId;
+import io.github.opendonationassistant.events.history.DumpHistoryRequest;
 import io.github.opendonationassistant.events.history.HistoryFacade;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
@@ -88,7 +89,7 @@ public class DumpHistoryRequestHandlerTest {
     );
 
     var response = handler.handle(
-      new DumpHistoryRequestHandler.DumpHistoryRequest(
+      new DumpHistoryRequest(
         "recipient-1",
         from,
         List.of("payment", "follow")
@@ -109,6 +110,27 @@ public class DumpHistoryRequestHandlerTest {
   }
 
   @Test
+  public void testDumpWithNullEventsAndNullFromUsesFullHistory() {
+    when(
+      repository.findByRecipientIdAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
+        any(),
+        any()
+      )
+    ).thenReturn(List.of());
+
+    var response = handler.handle(new DumpHistoryRequest("recipient-1", null));
+
+    assertEquals(0, response.count());
+    verify(
+      repository
+    ).findByRecipientIdAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
+      "recipient-1",
+      Instant.EPOCH
+    );
+    verify(facade, never()).sendEvent(any());
+  }
+
+  @Test
   public void testDumpPublishesNothingWhenNoItems() {
     var from = Instant.parse("2024-01-01T00:00:00Z");
     when(
@@ -120,7 +142,7 @@ public class DumpHistoryRequestHandlerTest {
     ).thenReturn(List.of());
 
     var response = handler.handle(
-      new DumpHistoryRequestHandler.DumpHistoryRequest(
+      new DumpHistoryRequest(
         "recipient-1",
         from,
         List.of("payment")

@@ -1,5 +1,6 @@
 package io.github.opendonationassistant.history.command;
 
+import io.github.opendonationassistant.events.history.AddHistoryItemCommand;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.annotation.Body;
 import io.micronaut.http.annotation.Post;

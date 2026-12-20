@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.github.opendonationassistant.events.token.TokenSettingsChanged;
 import io.github.opendonationassistant.history.repository.TwitchIdMappingData;
 import io.github.opendonationassistant.history.repository.TwitchIdMappingRepository;
 import io.micronaut.serde.ObjectMapper;
@@ -30,15 +31,16 @@ public class TokenSettingsChangedHandlerTest {
     repository
   );
 
-  private TokenSettingsChangedHandler.TokenSettingsChanged message() {
-    return new TokenSettingsChangedHandler.TokenSettingsChanged(
+  private TokenSettingsChanged message() {
+    return new TokenSettingsChanged(
       TOKEN_ID.toString(),
       "refreshToken",
       "recipient-1",
       "Twitch",
       true,
       false,
-      Map.of()
+      Map.of(),
+      TokenSettingsChanged.Event.TOKEN_CREATED
     );
   }
 
@@ -60,14 +62,15 @@ public class TokenSettingsChangedHandlerTest {
 
   @Test
   public void testDoesNotCreateMappingForOtherSystems() throws IOException {
-    var message = new TokenSettingsChangedHandler.TokenSettingsChanged(
+    var message = new TokenSettingsChanged(
       TOKEN_ID.toString(),
       "refreshToken",
       "recipient-1",
       "Kick",
       true,
       false,
-      Map.of()
+      Map.of(),
+      TokenSettingsChanged.Event.TOKEN_CREATED
     );
 
     handler.handle(message);

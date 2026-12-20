@@ -2,6 +2,7 @@ package io.github.opendonationassistant.history.listener.handlers;
 
 import static io.micronaut.data.repository.jpa.criteria.PredicateSpecification.*;
 
+import io.github.opendonationassistant.events.history.GetHistoryRequest;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent.Vote;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
@@ -9,16 +10,14 @@ import io.github.opendonationassistant.history.repository.HistoryItemData.Action
 import io.github.opendonationassistant.history.repository.HistoryItemDataRepository;
 import io.github.opendonationassistant.history.repository.HistoryItemSpecifications;
 import io.micronaut.data.model.Page;
-import io.micronaut.data.model.Pageable;
 import io.micronaut.data.repository.jpa.criteria.PredicateSpecification;
 import io.micronaut.rabbitmq.annotation.Queue;
 import io.micronaut.rabbitmq.annotation.RabbitListener;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.persistence.criteria.Predicate;
-import java.time.Instant;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -32,18 +31,9 @@ public class GetHistoryRequestHandler {
     this.repository = repository;
   }
 
-  @Serdeable
-  public static record GetHistoryRequest(
-    String recipientId,
-    Pageable pageable,
-    @Nullable List<String> systems,
-    @Nullable List<String> events,
-    @Nullable Instant after,
-    @Nullable Instant before
-  ) {}
-
   @Queue("history.get")
-  public Page<HistoryItemEvent> handle(GetHistoryRequest command) {
+  @Validated
+  public Page<HistoryItemEvent> handle(@Valid GetHistoryRequest command) {
     final ArrayList<PredicateSpecification<HistoryItemData>> conditions =
       new ArrayList<>();
     conditions.add(

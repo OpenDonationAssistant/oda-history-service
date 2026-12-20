@@ -1,7 +1,7 @@
 package io.github.opendonationassistant.history.command;
 
 import io.github.opendonationassistant.commons.micronaut.BaseController;
-import io.github.opendonationassistant.history.listener.handlers.PrintHistoryHandler;
+import io.github.opendonationassistant.events.history.PrintHistoryCommand;
 import io.github.opendonationassistant.rabbit.RabbitClient;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.annotation.Body;
@@ -53,7 +53,7 @@ public class PrintCsv extends BaseController {
     return CompletableFuture.supplyAsync(() -> {
       final String id = UUID.randomUUID().toString();
       commandsFacade.sendCommand(
-        new PrintHistoryHandler.PrintHistoryCommand(
+        new PrintHistoryCommand(
           ownerId.get(),
           id,
           command.systems(),

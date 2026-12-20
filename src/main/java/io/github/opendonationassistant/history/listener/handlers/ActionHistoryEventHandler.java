@@ -5,13 +5,15 @@ import io.github.opendonationassistant.events.actions.ActionHistoryEvent;
 import io.github.opendonationassistant.history.repository.HistoryItemData;
 import io.github.opendonationassistant.history.repository.HistoryItemRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Singleton
+@Validated
 public class ActionHistoryEventHandler
   extends AbstractMessageHandler<ActionHistoryEvent> {
 
@@ -26,7 +28,7 @@ public class ActionHistoryEventHandler
   }
 
   @Override
-  public void handle(ActionHistoryEvent event) throws IOException {
+  public void handle(@Valid ActionHistoryEvent event) throws IOException {
     List<HistoryItemData.ActionRequest> actions = event
       .actions()
       .stream()
@@ -40,8 +42,13 @@ public class ActionHistoryEventHandler
         )
       )
       .toList();
-    Optional.ofNullable(event.originId())
-      .flatMap(repository::findByOriginId)
+    repository
+      .findByOriginId(event.originId())
       .ifPresent(historyItem -> historyItem.addActions(actions));
+  }
+
+  @Override
+  public Class<ActionHistoryEvent> payloadClass() {
+    return ActionHistoryEvent.class;
   }
 }

@@ -1,6 +1,8 @@
 package io.github.opendonationassistant.history.listener.handlers;
 
 import io.github.opendonationassistant.commons.logging.ODALogger;
+import io.github.opendonationassistant.events.history.DumpHistoryRequest;
+import io.github.opendonationassistant.events.history.DumpHistoryResponse;
 import io.github.opendonationassistant.events.history.HistoryFacade;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
 import io.github.opendonationassistant.events.history.event.HistoryItemEvent.Vote;
@@ -10,8 +12,9 @@ import io.github.opendonationassistant.history.repository.HistoryItemDataReposit
 import io.github.opendonationassistant.rabbit.Exchange;
 import io.micronaut.rabbitmq.annotation.Queue;
 import io.micronaut.rabbitmq.annotation.RabbitListener;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -43,23 +46,20 @@ public class DumpHistoryRequestHandler {
     this.facade = facade;
   }
 
-  @Serdeable
-  public static record DumpHistoryRequest(
-    String recipientId,
-    Instant from,
-    List<String> events
-  ) {}
-
-  @Serdeable
-  public static record DumpHistoryResponse(int count) {}
-
   @Queue(QUEUE_NAME)
-  public DumpHistoryResponse handle(DumpHistoryRequest request) {
-    var items =
-      repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
+  @Validated
+  public DumpHistoryResponse handle(@Valid DumpHistoryRequest request) {
+    var from = Optional.ofNullable(request.from()).orElse(Instant.EPOCH);
+    var events = request.events();
+    var items = events == null
+      ? repository.findByRecipientIdAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
         request.recipientId(),
-        request.events(),
-        request.from()
+        from
+      )
+      : repository.findByRecipientIdAndTypeInAndTimestampGreaterThanEqualAndDeletedFalseOrderByTimestampAsc(
+        request.recipientId(),
+        events,
+        from
       );
     items.forEach(item -> facade.sendEvent(toEvent(item)).join());
     log.info(
@@ -68,7 +68,7 @@ public class DumpHistoryRequestHandler {
         "recipientId",
         request.recipientId(),
         "from",
-        request.from(),
+        String.valueOf(request.from()),
         "count",
         items.size()
       )
