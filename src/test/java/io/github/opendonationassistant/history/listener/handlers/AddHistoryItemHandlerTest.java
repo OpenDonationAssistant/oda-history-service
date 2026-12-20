@@ -322,6 +322,39 @@ public class AddHistoryItemHandlerTest {
   }
 
   @Test
+  public void testTriggersAlertWithSafeDefaultsForMissingFields()
+    throws IOException {
+    handler.handle(
+      readCommand(
+        """
+        {
+          "paymentId": "payment-1",
+          "recipientId": "recipient-1",
+          "amount": { "minor": 1, "major": 100, "currency": "RUB" },
+          "system": "Donate.Stream",
+          "triggerAlert": true
+        }
+        """
+      )
+    );
+
+    verify(facade).sendEvent(
+      new CreateAlertCommand(
+        "payment-1",
+        "recipient-1",
+        "",
+        "",
+        new Amount(100, 1, "RUB"),
+        null,
+        "Donate.Stream",
+        "payment",
+        null,
+        null
+      )
+    );
+  }
+
+  @Test
   public void testTriggersReel() throws IOException {
     handler.handle(command(List.of(), false, false, false, false, true));
 

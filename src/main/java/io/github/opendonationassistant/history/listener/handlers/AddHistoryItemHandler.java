@@ -93,22 +93,21 @@ public class AddHistoryItemHandler
       Instant.now()
     );
     CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
-    if (command.goals() != null && command.goals().size() > 0) {
+    final var goals = Optional.ofNullable(command.goals()).orElse(List.of());
+    if (!goals.isEmpty()) {
+      final var goal = goals.getFirst();
       chain = chain.thenRunAsync(() ->
         commandsFacade.sendCommand(
           new CountPaymentInSpecifiedGoalCommand(
             paymentId,
             command.recipientId(),
-            command.goals().getFirst().goalId(),
+            goal.goalId(),
             command.amount()
           )
         )
       );
     }
-    if (
-      command.addToGoal() &&
-      (command.goals() == null || command.goals().size() == 0)
-    ) {
+    if (command.addToGoal() && goals.isEmpty()) {
       chain = chain.thenRunAsync(() ->
         commandsFacade.sendCommand(
           new CountPaymentInDefaultGoalCommand(
@@ -145,14 +144,14 @@ public class AddHistoryItemHandler
           new CreateAlertCommand(
             paymentId,
             command.recipientId(),
-            command.nickname(),
-            command.message(),
+            Optional.ofNullable(command.nickname()).orElse(""),
+            Optional.ofNullable(command.message()).orElse(""),
             command.amount(),
             Optional.ofNullable(command.alertMedia())
               .map(it -> it.url())
               .orElse(null),
             command.system(),
-            command.event(),
+            data.type(),
             command.count(),
             command.levelName()
           )
